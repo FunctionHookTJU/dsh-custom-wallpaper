@@ -1,0 +1,36 @@
+{
+  "name": "dsh-plugin-custom-wallpaper",
+  "version": "1.0.0",
+  "description": "DSH 外观定制：主题色 / 背景色 / 壁纸（渐变·URL·本地图片）/ 面板不透明度 / 磨砂玻璃，设置自动持久化。",
+  "license": "MIT",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "lib/client.js"
+  ],
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "plugin",
+    "wallpaper",
+    "theme",
+    "appearance"
+  ],
+  "dsh": {
+    "client": {
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "react": "^18.2.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

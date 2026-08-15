@@ -13,15 +13,45 @@
 
 ## 安装
 
-插件为纯客户端（无 Host 半）。在 DSH 会话中：
+### 方式 A：持久安装到 DSH profile（推荐，重启后仍生效）
+
+插件已按 DSH 持久插件规范打包成本仓库根目录的 npm 包 `dsh-plugin-custom-wallpaper`：
+
+- `package.json` — 包元数据 + `dsh.client.platform: "web"` 声明 + `exports["./client"]`
+- `lib/index.js` — host 半（空实现，仅为让 profile 的 cordis loader 有可导入的插件入口）
+- `lib/client.js` — 客户端 bundle（`window.__ModuleLoader__.load` 注册工厂，功能与 `client.js` 一致）
+
+应用到本机 DSH 的步骤：
+
+1. 把包安装进 web profile 的 node_modules：
+   `C:\Users\12252\.dsh\profiles\node_modules\dsh-plugin-custom-wallpaper\`（已复制）
+2. 在 profile 的 patch 层注册插件：编辑
+   `C:\Users\12252\.dsh\profiles\web\cordis.patch.yml`，在 `insert` 列表中追加
+   `{ id: custom-wallpaper, name: dsh-plugin-custom-wallpaper }`（已完成）
+3. 重启 DSH（`npx @deepseek-ai/dsh web`），客户端刷新后插件即生效
+4. 验证：设置 → 「插件」页应出现 `dsh-plugin-custom-wallpaper`；
+   设置 → 「外观定制」分区出现全部控件
+
+以后修改插件：改本仓库 `lib/` 下的源码 → 重新复制到 profile 的
+node_modules（或 `pnpm` 重装）→ 重启 DSH。DSH 从 profile 的 node_modules
+副本加载，仓库文件只是源码仓库。
+
+### 方式 B：会话内动态加载（临时，重启失效）
+
+插件亦可作为纯客户端动态包（无 Host 半）。在 DSH 会话中：
 
 1. 用 `cordis_define` 新建插件（`plugin.kind: "new"`，`idPrefix` 如 `theme`），把 `client.js` 的内容原样作为 `code.client`；
 2. 用 `cordis_run` 激活返回的 `pluginId` / `packageId`；
 3. 客户端包首次激活需要授权（运行卡片上单击 ✓ 授权当前包，双击 ✓✓ 授权该插件后续所有版本）。
 
+注意：`cordis_*` 工具只在含 Cordis 工具链的 preset（如「创造模式」）会话中可用。
+
 ## 文件
 
 - `client.js` — 动态包的 `code.client` 函数体（纯 JS：无 JSX / TypeScript / import）
+- `lib/client.js` — 持久插件的客户端 bundle（`__ModuleLoader__` 工厂版，功能与 `client.js` 相同）
+- `lib/index.js` — 持久插件的 host 半（空实现）
+- `package.json` — 持久插件的包元数据（`dsh.client` / `exports["./client"]`）
 - `README.md` — 本说明
 
 ## 实现要点
@@ -41,4 +71,6 @@
 
 ## 说明
 
-动态插件是进程级的临时扩展：DSH 完全重启后需重新 `cordis_define` + `cordis_run`。本仓库保存源码，方便随时恢复与继续开发。
+- 动态包是进程级的临时扩展：DSH 完全重启后需重新 `cordis_define` + `cordis_run`。
+- 持久包（方式 A）随 profile 加载，DSH 重启后自动恢复，是日常使用推荐形态。
+- 本仓库保存两类源码，方便随时恢复与继续开发。
